@@ -1,1 +1,206 @@
-git 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloraDesk - Gestion de pépinière</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<header class="bg-gray-900 border-b border-gray-800 px-6 py-5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+
+        <div>
+            <h1 class="text-lime-300 text-2xl font-bold">
+                FloraDesk
+            </h1>
+            <p class="text-gray-400 text-sm mt-1">
+                Gestion intelligente de votre pépinière
+            </p>
+        </div>
+
+        <nav class="flex items-center gap-6 text-sm">
+
+            <a href="#tableboard" class="bg-lime-300 text-gray-950 px-4 py-2 rounded-lg ">
+                Tableau de bord
+            </a>
+
+            <a href="#meteo" class="bg-lime-300 text-gray-950 px-4 py-2 rounded-lg  ">
+                Widget Météo
+            </a>
+
+            <a href="#crud" class="bg-lime-300 text-gray-950 px-4 py-2 rounded-lg ">
+                CRUD Complet
+            </a>
+
+        </nav>
+
+    </div>
+</header>
+
+<body class="bg-lime-950 text-white font-sans min-h-screen">
+    <main class="max-w-7xl mx-auto p-4 md:p-6">
+        <section id="tableboard" class="grid grid-cols-3 gap-4 mb-5">
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">
+                <h3 class="text-gray-400 text-xs  mb-2">
+                    RÉFÉRENCES
+
+                </h3>
+                <span id="references" class="text-lime-300 text-3xl font-bold">0</span>
+            </div>
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">
+                <h3 class="text-gray-400 text-xs  mb-2">
+                    QUANTITÉ TOTALE
+
+                </h3>
+                <span id="totalQ" class="text-lime-300 text-3xl font-bold">0</span>
+            </div>
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">
+                <h3 class="text-gray-400 text-xs  mb-2">
+                    VALEUR DU STOCK
+
+                </h3>
+                <span id="stock" class="text-lime-300 text-3xl font-bold">0</span>
+            </div>
+        </section>
+        <section id="meteo" class="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-5">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 id="villeAffichee" class="text-white text-xl font-bold">
+                        Agadir, Maroc
+                    </h2>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div>
+                        <label for="ville" class="block text-gray-400 text-xs mb-2">
+                            Ville
+                        </label>
+
+                        <select id="ville" class="bg-gray-950 border border-gray-700 rounded-lg  p-3 text-white ">
+                            <option value="">Sélectionner une ville</option>
+                        </select>
+                    </div>
+                    <button id="affichVille" type="button"
+                        class="bg-lime-300 text-gray-950 px-5 py-3   mt-5 rounded-lg font-bold">
+                        Afficher
+                    </button>
+
+                </div>
+
+            </div>
+            <div id="resultatMeteo" class="grid grid-cols-4 gap-4">
+
+                <div class="bg-gray-800 border border-gray-700 rounded-xl p-4">
+                    <p class="text-gray-400 text-sm mb-2">
+                        Température
+                    </p>
+
+                    <span id="temperature" class="text-lime-300 text-2xl font-bold">
+                        0
+                    </span>
+                    <span class="text-white">°C</span>
+                </div>
+                <div class="bg-gray-800 border border-gray-700 rounded-xl p-4">
+                    <p class="text-gray-400 text-sm mb-2">
+                        Vent
+                    </p>
+
+                    <span id="Vent" class="text-lime-300 text-2xl font-bold">
+                        0
+                    </span>
+                    <span class="text-white">Km/h</span>
+                </div>
+                <div class="bg-gray-800 border border-gray-700 rounded-xl p-4">
+                    <p class="text-gray-400 text-sm mb-2">
+                        Précipitations
+                    </p>
+
+                    <span id="precipitations" class="text-lime-300 text-2xl font-bold">
+                        0
+                    </span>
+                    <span class="text-white">mm</span>
+                </div>
+                <div class="bg-gray-800 border border-gray-700 rounded-xl p-4">
+                    <p class="text-gray-400 text-sm mb-2">
+                        Risque de pluie
+                    </p>
+
+                    <span id="risquePluie" class="text-lime-300 text-2xl font-bold">
+                        0
+                    </span>
+                    <span class="text-white">%</span>
+                </div>
+
+
+            </div>
+
+
+
+        </section>
+
+        <section class="bg-gray-900 border border-gray-800 rounded-xl p-5 mb-5">
+
+            <div class="grid grid-cols-5 gap-5">
+
+
+                <div >
+                    <label class=" text-sm mb-2">
+                        Rechercher
+                    </label>
+
+                    <input type="text" placeholder="Nom ....."
+                        class="bg-gray-950 border border-gray-800 rounded-md p-3 text-white  ">
+                </div>
+
+
+                <div>
+                    <label class=" text-sm mb-2">
+                        Catégorie
+                    </label>
+
+                    <select class="bg-gray-950 border border-gray-800 rounded-md p-3 w-full text-white ">
+                        <option value="">Toutes</option>
+
+
+                    </select>
+                </div>
+
+
+                <div>
+                    <label class=" text-sm mb-2">
+                        Trier par
+                    </label>
+
+                    <select class="bg-gray-950 border border-gray-800 rounded-md p-3 w-full text-white ">
+                        <option value="az">Nom (A-Z)</option>
+                        <option value="za">Nom (Z-A)</option>
+                        <option value="prix-asc">Prix croissant</option>
+                        <option value="prix-desc">Prix décroissant</option>
+                        <option value="quantite">Quantité</option>
+                    </select>
+                </div>
+                <div >
+                    <button type="button"
+                        class="bg-lime-300 text-gray-950 font-bold rounded-md px-5 py-3 w-full">
+                        + Ajouter
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+        <section class="bg-green-900 border border-lime-600 rounded-xl p-5" >
+            <h2 class="text-lime-300 text-lg font-bold mb-4">
+                Inventaire
+            </h2>
+            <div id="card" class="grid grid-cols-3 gap-4">
+
+            </div>
+        </section>
+
+
+    </main>
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
