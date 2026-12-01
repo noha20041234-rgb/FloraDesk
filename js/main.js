@@ -18,6 +18,8 @@ const btnAjou=document.querySelector("#ajou");
 const ajouter=document.querySelector("#ajouter");
 const btnAnnuler=document.querySelector("#annulation");
 const btnModif=document.querySelector("#edit");
+const cancelDelete=document.querySelector("#cancelDelete");
+const confirmDelete=document.querySelector("#confirmDelete");
 
 
 
@@ -52,6 +54,8 @@ categories.forEach(cat => {
 
     categorie.appendChild(option);
 });
+
+
 expositions.forEach(cat => {
     let option = document.createElement("option");
 
@@ -60,20 +64,23 @@ expositions.forEach(cat => {
 
     exposition.appendChild(option);
 });
-
-async function loadPlant() {
+let Idplant=null
+async function init() {
     try {
         const data = await getPlants();
         plants = data.plants;
         console.log(plants);
-        AfficherCards(plants);
-        KPIs(plants);
+        loadPlant();
+        
     } catch (error) {
         console.log(error)
     }
 }
-loadPlant();
-
+init();
+function loadPlant(){
+    AfficherCards(plants);
+    KPIs(plants);
+}
 function AfficherCards(array) {
     const fragement = document.createDocumentFragment();
     array.forEach(plant => {
@@ -117,6 +124,7 @@ function AfficherCards(array) {
         btnEdit.className = "bg-green-800 text-white px-4 py-2 rounded-lg";
         btnEdit.dataset.id=plant.id;
         btnEdit.addEventListener("click",()=>{
+            
             openModaledit(plant);
         });
 
@@ -125,6 +133,10 @@ function AfficherCards(array) {
         btnDelet.textContent = "supprimer";
         btnDelet.className = "bg-green-800 text-red-400 px-4 py-2 rounded-lg";
         btnDelet.dataset.id=plant.id;
+        btnDelet.addEventListener("click",()=>{
+            Idplant=btnDelet.dataset.id;
+            deleteModal.classList.remove("hidden")
+        })
         
         const divQ = document.createElement("div");
         divQ.className = "flex flex-col gap-2 border-t border-green-900 pt-3 mb-4";
@@ -269,6 +281,18 @@ function ajouterPlante(){
        btnAjou.classList.remove("hidden");  
 
     }
+    cancelDelete.addEventListener("click",()=>{
+        deleteModal.classList.add("hidden");
+    });
+    confirmDelete.addEventListener("click",()=>{
+        plants=plants.filter((plant)=>plant.id!=Idplant);
+        console.log(plants);
+        loadPlant();
+        deleteModal.classList.add("hidden");
+        
+
+    })
+
     
 
 

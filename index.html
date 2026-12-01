@@ -293,15 +293,31 @@
 
             </div>
         </section>
-        <div id="deleteModal" class=" hidden fixed inset-0 bg-black/40 flex items-center justify-center p-4">
-            <div class="bg-white p-6 rounded-xl ">
-                <p class="mb-4">Voulez-vous vraiment supprimer cette carte ?</p>
-                <button id="confirmDelete" type="button" class="bg-gray-200 px-4 py-2 rounded-lg">Confirmer</button>
-                <button id="cancelDelete" type="button" class="bg-gray-200 px-4 py-2 rounded-lg">Annuler</button>
-            </div>
+   
+
+    <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-gray-900 border border-gray-700 p-6 rounded-2xl">
+
+        <p class="text-white text-lg font-semibold mb-6">
+            Voulez-vous vraiment supprimer cette carte ?
+        </p>
+
+        <div class="flex gap-3">
+            <button id="confirmDelete" type="button"
+                class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-lg w-full">
+                Confirmer
+            </button>
+
+            <button id="cancelDelete" type="button"
+                class="bg-gray-700 hover:bg-gray-600 text-white font-bold px-4 py-2 rounded-lg w-full">
+                Annuler
+            </button>
         </div>
-btnAjou.classList.add("hidden");
-    btnModif.classList.remove("hidden");
+
+    </div>
+</div>
+
 
     </main>
     <script type="module" src="js/main.js"></script>
