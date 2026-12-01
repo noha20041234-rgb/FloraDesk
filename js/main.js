@@ -1,13 +1,18 @@
 import { getPlants } from './api.js';
-const divCard = document.querySelector("#card")
+const divCard = document.querySelector("#card");
+const refer=document.querySelector("#references");
+const quantiteTotal=document.querySelector("#totalQ");
+const Vstock=document.querySelector("#stock")
 
 let plants = null;
+
 async function loadPlant() {
     try {
         const data = await getPlants();
         plants = data.plants;
         console.log(plants);
         createCard(plants);
+        KPIs(plants);
     } catch (error) {
         console.log(error)
     }
@@ -79,6 +84,9 @@ function createCard(array) {
     });
 
     divCard.appendChild(fragement);
-
-
+}
+function  KPIs(list){
+    refer.textContent=list.filter((plant)=>plant.quantity>0).length;
+    quantiteTotal.textContent =list.reduce((Q , plant) => Q + plant.quantity ,0);
+    Vstock.textContent=list.reduce((Q , plant) => Q + plant.quantity * plant.price ,0)
 }
