@@ -114,11 +114,17 @@ function AfficherCards(array) {
         const btnEdit = document.createElement("button");
         btnEdit.type = "button";
         btnEdit.textContent = "Modifier";
-        btnEdit.className = "bg-green-800 text-white px-4 py-2 rounded-lg"
+        btnEdit.className = "bg-green-800 text-white px-4 py-2 rounded-lg";
+        btnEdit.dataset.id=plant.id;
+        btnEdit.addEventListener("click",()=>{
+            openModaledit(plant);
+        });
+
         const btnDelet = document.createElement("button");
         btnDelet.type = "button";
         btnDelet.textContent = "supprimer";
         btnDelet.className = "bg-green-800 text-red-400 px-4 py-2 rounded-lg";
+        btnDelet.dataset.id=plant.id;
         
         const divQ = document.createElement("div");
         divQ.className = "flex flex-col gap-2 border-t border-green-900 pt-3 mb-4";
@@ -142,7 +148,7 @@ function AfficherCards(array) {
     divCard.appendChild(fragement);
 }
 function  KPIs(list){
-    refer.textContent=list.filter((plant)=>plant.quantity>0).length;
+    refer.textContent=list.filter((plant)=>plant.quantity > 0).length;
     quantiteTotal.textContent =list.reduce((Q , plant) => Q + plant.quantity ,0);
     Vstock.textContent=list.reduce((Q , plant) => Q + plant.quantity * plant.price ,0)
 }
@@ -228,6 +234,40 @@ function ajouterPlante(){
     loadPlant();
     
     plantForm.classList.add("hidden");
+    }
+
+    function openModaledit(plant){
+    document.querySelector("#Idm").value=plant.id
+    nome.value = plant.name;
+    categorie.value = plant.category;
+    exposition.value = plant.exposition;
+    quantite.value = plant.quantity;
+    prix.value = plant.price;
+    image.value = plant.image;
+    plantForm.classList.remove("hidden");
+    btnAjou.classList.add("hidden");
+    btnModif.classList.remove("hidden");
+    
+    }
+    function modifierPlante(){
+       if(!validation()){
+        return;
+       }
+       let id=document.querySelector("#Idm").value;
+       let index=plants.findIndex((plant)=>plant.id===id);
+       if(index!== -1){
+        plants[index].name = nome.value.trim();
+        plants[index].category = categorie.value;
+        plants[index].exposition= exposition.value;
+        plants[index].quantity = quantite.value.trim();
+        plants[index].price = prix.value.trim();
+        plants[index].image = image.value.trim();
+       }
+       loadPlant();
+       plantForm.classList.add("hidden");
+       btnModif.classList.add("hidden");
+       btnAjou.classList.remove("hidden");  
+
     }
     
 
