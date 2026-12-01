@@ -1,17 +1,72 @@
 import { getPlants } from './api.js';
+
 const divCard = document.querySelector("#card");
 const refer=document.querySelector("#references");
 const quantiteTotal=document.querySelector("#totalQ");
-const Vstock=document.querySelector("#stock")
+const Vstock=document.querySelector("#stock");
+const nome=document.querySelector("#nom");
+const categorie=document.querySelector("#categorie");
+const exposition=document.querySelector("#exposition");
+const quantite=document.querySelector("#quantite");
+const prix=document.querySelector("#prix");
+const image=document.querySelector("#image");
+
+const deleteModal=document.querySelector("#deleteModal");
+const plantForm=document.querySelector("#plantForm");
+
+const btnAjou=document.querySelector("#ajou");
+const ajouter=document.querySelector("#ajouter");
+const btnAnnuler=document.querySelector("#annulation");
+const btnModif=document.querySelector("#edit");
+
+
+
+const errorNom=document.querySelector("#nomError");
+const categorieError=document.querySelector("#categorieError");
+const expositionError=document.querySelector("#expositionError");
+const quantiteError=document.querySelector("#quantiteError");
+const prixError=document.querySelector("#prixError");
+const imageError=document.querySelector("#imageError");
+let mood="ajout";
 
 let plants = null;
+const categories = [
+    "Aromatique",
+    "Plante d'intérieur",
+    "Arbre fruitier",
+    "Succulente",
+    "Plante ornementale"
+];
+const expositions = [
+    "Soleil direct",
+    "Mi-ombre",
+    "Ombre"
+];
+
+
+categories.forEach(cat => {
+    let option = document.createElement("option");
+
+    option.value = cat;
+    option.textContent = cat;
+
+    categorie.appendChild(option);
+});
+expositions.forEach(cat => {
+    let option = document.createElement("option");
+
+    option.value = cat;
+    option.textContent = cat;
+
+    exposition.appendChild(option);
+});
 
 async function loadPlant() {
     try {
         const data = await getPlants();
         plants = data.plants;
         console.log(plants);
-        createCard(plants);
+        AfficherCards(plants);
         KPIs(plants);
     } catch (error) {
         console.log(error)
@@ -19,7 +74,7 @@ async function loadPlant() {
 }
 loadPlant();
 
-function createCard(array) {
+function AfficherCards(array) {
     const fragement = document.createDocumentFragment();
     array.forEach(plant => {
 
@@ -31,7 +86,7 @@ function createCard(array) {
 
         const imag = document.createElement("img");
         imag.src = plant.image,
-            imag.alt = plant.name;
+        imag.alt = plant.name;
         imag.className = "w-full h-48 object-cover rounded-xl mb-4"
         const titre = document.createElement("h3");
         titre.textContent = plant.name;
@@ -63,7 +118,8 @@ function createCard(array) {
         const btnDelet = document.createElement("button");
         btnDelet.type = "button";
         btnDelet.textContent = "supprimer";
-        btnDelet.className = "bg-green-800 text-red-400 px-4 py-2 rounded-lg"
+        btnDelet.className = "bg-green-800 text-red-400 px-4 py-2 rounded-lg";
+        
         const divQ = document.createElement("div");
         divQ.className = "flex flex-col gap-2 border-t border-green-900 pt-3 mb-4";
         const price = document.createElement("span");
@@ -90,3 +146,101 @@ function  KPIs(list){
     quantiteTotal.textContent =list.reduce((Q , plant) => Q + plant.quantity ,0);
     Vstock.textContent=list.reduce((Q , plant) => Q + plant.quantity * plant.price ,0)
 }
+ajouter.addEventListener("click",()=>{
+    plantForm.classList.remove("hidden");
+})
+btnAnnuler.addEventListener("click",()=>{
+        plantForm.classList.add("hidden");
+        plantForm.reset();
+    })
+
+
+plantForm.addEventListener("submit",(e)=>{
+    e.preventDefault();
+    if(mood==="ajout"){
+         ajouterPlante();
+    }else{
+        modifierPlante();
+    }
+
+})
+function validation(){
+
+    let Nom = nome.value.trim();
+    let Categorie = categorie.value;
+    let Exposition = exposition.value;
+    let Quantite = quantite.value;
+    let Prix =prix.value;
+    let photo=image.value;
+    errorNom.innerHTML="";
+    categorieError.innerHTML="";
+    expositionError.innerHTML="";
+    quantiteError.innerHTML="";
+    prixError.innerHTML="";
+
+
+    let regixNom=/^[a-zA-ZÀ-ÿ\s'-]{2,30}$/;
+    let regexQuantite=/^\d+$/;
+    let regixPrice=/^\d+(\.\d{1,2})?$/;
+    let regixImage=/^https?:\/\/.+\.(jpg|jpeg|png|gif|webp)$/i;
+    let valid=true;
+    if(Nom==="" || !regixNom.test(Nom)){
+        errorNom.textContent="champ  Invalied";
+        valid=false;
+    }if(Categorie===""){
+        categorieError.textContent="champ invalide";
+        valid=false;
+    }if(Exposition===""){
+        expositionError.textContent="champ invalide";
+        valid=false;
+    }if(Quantite===""||!regexQuantite.test(Quantite)){
+        quantiteError.textContent="Champ invalide";
+        valid=false;
+    }if(Prix===""||!regixPrice.test(Prix)){
+        prixError.textContent="Champ invalide";
+        valid=false;
+     }
+    if(!regixImage.test(photo)){
+        imageError.textContent="champ invalide";
+        valid=false;
+    }
+    return valid;
+
+}
+
+function ajouterPlante(){
+    if(!validation()){
+        return;
+    }
+    let newPlante={
+        id:Date.now(),
+      name: nome.value.trim(),
+      category: categorie.value,
+      exposition: exposition.value,
+      quantity: Number(quantite.value                                                                                                                                                                                                                             ),
+      price: Number(prix.value),
+      image: image.value,
+    };
+    // console.log(newPlante)
+    plants.push(newPlante);
+    // console.log(plants)
+    
+    loadPlant();
+    
+    plantForm.classList.add("hidden");
+    }
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
