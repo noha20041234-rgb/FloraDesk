@@ -151,7 +151,7 @@
                         Rechercher
                     </label>
 
-                    <input type="text" placeholder="Nom ....."
+                    <input id="serch" type="text" placeholder="Nom ....."
                         class="bg-gray-950 border border-gray-800 rounded-md p-3 text-white  ">
                 </div>
 
@@ -161,7 +161,7 @@
                         Catégorie
                     </label>
 
-                    <select class="bg-gray-950 border border-gray-800 rounded-md p-3 w-full text-white ">
+                    <select id="filterCategorie" class="bg-gray-950 border border-gray-800 rounded-md p-3 w-full text-white ">
                         <option value="">Toutes</option>
 
 
@@ -174,7 +174,7 @@
                         Trier par
                     </label>
 
-                    <select class="bg-gray-950 border border-gray-800 rounded-md p-3 w-full text-white ">
+                    <select  id="triSelect"  class="bg-gray-950 border border-gray-800 rounded-md p-3 w-full text-white ">
                         <option value="az">Nom (A-Z)</option>
                         <option value="za">Nom (Z-A)</option>
                         <option value="prix-asc">Prix croissant</option>
@@ -264,7 +264,7 @@
 
     <div class="flex flex-col sm:flex-row gap-2 mt-4 col-span-2">
 
-        <button id="ajou" type="submit"
+        <button id="ajou" type="button"
             class="bg-lime-400 text-[#0d1713] font-bold px-5 py-3 rounded-lg w-full">
             Ajouter la plante
         </button>
@@ -274,7 +274,7 @@
             Annuler
         </button>
 
-        <button id="edit" type="submit"
+        <button id="edit" type="button"
             class="hidden bg-lime-400 text-[#0d1713] font-bold px-5 py-3 rounded-lg w-full">
             Modifier la plante
         </button>

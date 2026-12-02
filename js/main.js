@@ -10,6 +10,9 @@ const exposition=document.querySelector("#exposition");
 const quantite=document.querySelector("#quantite");
 const prix=document.querySelector("#prix");
 const image=document.querySelector("#image");
+const filterCate=document.querySelector("#filterCategorie");
+const serch=document.querySelector("#serch");
+const triSelect=document.querySelector("#triSelect")
 
 const deleteModal=document.querySelector("#deleteModal");
 const plantForm=document.querySelector("#plantForm");
@@ -29,7 +32,12 @@ const expositionError=document.querySelector("#expositionError");
 const quantiteError=document.querySelector("#quantiteError");
 const prixError=document.querySelector("#prixError");
 const imageError=document.querySelector("#imageError");
-let mood="ajout";
+
+
+
+
+
+
 
 let plants = null;
 const categories = [
@@ -46,15 +54,22 @@ const expositions = [
 ];
 
 
-categories.forEach(cat => {
+function CategorieSelect(select) {
+    categories.forEach(cat => {
     let option = document.createElement("option");
 
     option.value = cat;
     option.textContent = cat;
 
-    categorie.appendChild(option);
+    select.appendChild(option);
 });
+}
 
+CategorieSelect(categorie);
+CategorieSelect(filterCate);
+console.log(filterCate)
+
+    
 
 expositions.forEach(cat => {
     let option = document.createElement("option");
@@ -64,7 +79,11 @@ expositions.forEach(cat => {
 
     exposition.appendChild(option);
 });
+
+
 let Idplant=null
+
+
 async function init() {
     try {
         const data = await getPlants();
@@ -77,17 +96,21 @@ async function init() {
     }
 }
 init();
+
 function loadPlant(){
     AfficherCards(plants);
     KPIs(plants);
 }
 function AfficherCards(array) {
-    const fragement = document.createDocumentFragment();
+     divCard.innerHTML="";
+    
     array.forEach(plant => {
+       
 
 
         const card = document.createElement("article");
         card.className = "bg-green-950 border border-green-900 rounded-2xl p-4 "
+        divCard.appendChild(card);
 
 
 
@@ -123,6 +146,7 @@ function AfficherCards(array) {
         btnEdit.textContent = "Modifier";
         btnEdit.className = "bg-green-800 text-white px-4 py-2 rounded-lg";
         btnEdit.dataset.id=plant.id;
+        btnEdit.classList.add("modifier");
         btnEdit.addEventListener("click",()=>{
             
             openModaledit(plant);
@@ -153,11 +177,11 @@ function AfficherCards(array) {
         divQ.append(price, quantity, exposition);
         divBtn.append(btnEdit, btnDelet);
         card.append(imag,stockAlert, titre, scieNom, categorie, divQ, divBtn);
-        fragement.appendChild(card);
+        
 
     });
 
-    divCard.appendChild(fragement);
+    
 }
 function  KPIs(list){
     refer.textContent=list.filter((plant)=>plant.quantity > 0).length;
@@ -174,11 +198,16 @@ btnAnnuler.addEventListener("click",()=>{
 
 
 plantForm.addEventListener("submit",(e)=>{
-    e.preventDefault();
-    if(mood==="ajout"){
-         ajouterPlante();
-    }else{
+    if (btnEdit.classList.contains("modifier")) {
+        btnModif.classList.remove("hidden");
+        btnAjou.classList.add("hidden");
         modifierPlante();
+    } else {
+        btnAjou.classList.remove("hidden");
+        btnModif.classList.add("hidden");
+       
+        ajouterPlante();
+
     }
 
 })
@@ -249,6 +278,7 @@ function ajouterPlante(){
     }
 
     function openModaledit(plant){
+
     document.querySelector("#Idm").value=plant.id
     nome.value = plant.name;
     categorie.value = plant.category;
@@ -281,6 +311,8 @@ function ajouterPlante(){
        btnAjou.classList.remove("hidden");  
 
     }
+
+
     cancelDelete.addEventListener("click",()=>{
         deleteModal.classList.add("hidden");
     });
@@ -291,7 +323,39 @@ function ajouterPlante(){
         deleteModal.classList.add("hidden");
         
 
-    })
+    });
+    
+
+serch.addEventListener("input",filterPlant);
+filterCate.addEventListener("change",filterPlant)
+
+
+   function filterPlant(){
+    let valeurserch=serch.value.toLowerCase().trim();
+   
+
+    let result=[...plants];
+    if(valeurserch!==""){
+        result=result.filter((plant)=>plant.name.toLowerCase().trim().includes(valeurserch));
+        
+    }if(filterCate.value!==""){
+        result=result.filter((plant)=>plant.category==filterCate.value);
+        console.log(result);
+
+    }
+    AfficherCards(result)
+
+
+    
+
+
+
+
+   }                                                                                                                      
+
+
+
+
 
     
 
