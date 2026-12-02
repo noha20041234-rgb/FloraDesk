@@ -151,7 +151,7 @@
                         Rechercher
                     </label>
 
-                    <input type="text" placeholder="Nom ....."
+                    <input id="serch" type="text" placeholder="Nom ....."
                         class="bg-gray-950 border border-gray-800 rounded-md p-3 text-white  ">
                 </div>
 
@@ -161,7 +161,7 @@
                         Catégorie
                     </label>
 
-                    <select class="bg-gray-950 border border-gray-800 rounded-md p-3 w-full text-white ">
+                    <select id="filterCategorie" class="bg-gray-950 border border-gray-800 rounded-md p-3 w-full text-white ">
                         <option value="">Toutes</option>
 
 
@@ -174,12 +174,14 @@
                         Trier par
                     </label>
 
-                    <select class="bg-gray-950 border border-gray-800 rounded-md p-3 w-full text-white ">
+                    <select  id="triSelect"  class="bg-gray-950 border border-gray-800 rounded-md p-3 w-full text-white ">
+                        <option value="">Toutes</option>
                         <option value="az">Nom (A-Z)</option>
                         <option value="za">Nom (Z-A)</option>
-                        <option value="prix-asc">Prix croissant</option>
+                        <option value="prix-croi">Prix croissant</option>
                         <option value="prix-desc">Prix décroissant</option>
-                        <option value="quantite">Quantité</option>
+                        <option value="quantite">Quantité croissant</option>
+                        <option value="quantitedecrois">Quantité décroissant</option>
                     </select>
                 </div>
                 <div>
@@ -196,80 +198,75 @@
             
 
             
-<form id="plantForm" class=" hidden grid-cols-2 gap-4 bg-[#14251c] border border-[#2e4435] p-6 rounded-2xl">
+<form id="plantForm" class=" hidden fixed inset-0 z-50 m-auto w-full max-w-2xl h-fit max-h-[90vh]  grid grid-cols-2 gap-4 bg-[#14251c] border border-[#2e4435] p-6 rounded-2xl">
 
-    <h2 class="text-xl font-bold text-lime-300 mb-5 col-span-2">
+    <h2 class="text-xl font-bold text-lime-300 col-span-2">
         Ajouter une plante
     </h2>
 
-    
-    <div>
+    <input id="Idm" class="hidden">
+
+    <div class="flex flex-col">
         <label for="nom" class="block text-sm mb-2 text-gray-300">
             Nom de la plante
         </label>
         <input type="text" id="nom" placeholder="Ex: Monstera"
-            class="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white">
+            class="w-full h-12 bg-gray-950 border border-gray-800 rounded-lg p-3 text-white">
         <small id="nomError" class="text-red-400"></small>
     </div>
 
-    
-    <div>
+    <div class="flex flex-col">
         <label for="categorie" class="block text-sm mb-2 text-gray-300">
             Catégorie
         </label>
         <select id="categorie"
-            class="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white">
+            class="w-full h-12 bg-gray-950 border border-gray-800 rounded-lg p-3 text-white">
             <option value="">Choisir une catégorie</option>
         </select>
         <small id="categorieError" class="text-red-400"></small>
     </div>
 
-    
-    <div>
+    <div class="flex flex-col">
         <label for="exposition" class="block text-sm mb-2 text-gray-300">
             Exposition
         </label>
         <select id="exposition"
-            class="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white">
-            <option value="">Choisir une exposition</option>
+            class="w-full h-12 bg-gray-950 border border-gray-800 rounded-lg p-3 text-white">
+        <option value="">Choisir une exposition</option>
         </select>
         <small id="expositionError" class="text-red-400"></small>
     </div>
 
-    
-    <div>
+    <div class="flex flex-col">
         <label for="quantite" class="block text-sm mb-2 text-gray-300">
             Quantité
         </label>
         <input type="number" id="quantite" min="0" step="1" placeholder="Ex: 10"
-            class="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white">
+            class="w-full h-12 bg-gray-950 border border-gray-800 rounded-lg p-3 text-white">
         <small id="quantiteError" class="text-red-400"></small>
     </div>
 
-    
-    <div>
+    <div class="flex flex-col">
         <label for="prix" class="block text-sm mb-2 text-gray-300">
             Prix unitaire (DH)
         </label>
         <input type="number" id="prix" min="0" step="0.01" placeholder="Ex: 50"
-            class="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white">
+            class="w-full h-12 bg-gray-950 border border-gray-800 rounded-lg p-3 text-white">
         <small id="prixError" class="text-red-400"></small>
     </div>
 
-    
-    <div>
+    <div class="flex flex-col">
         <label for="image" class="block text-sm mb-2 text-gray-300">
             URL de l'image (optionnelle)
         </label>
         <input type="url" id="image" placeholder="https://exemple.com/image.jpg"
-            class="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white">
+            class="w-full h-12 bg-gray-950 border border-gray-800 rounded-lg p-3 text-white">
         <small id="imageError" class="text-red-400"></small>
     </div>
 
-    
-    <div class="flex flex-col sm:flex-row gap-2 mt-4 md:col-span-2">
+    <div class="flex flex-col sm:flex-row gap-2 mt-4 col-span-2">
 
-        <button id="ajou" type="submit"
+        <button id="ajou" type="button"
             class="bg-lime-400 text-[#0d1713] font-bold px-5 py-3 rounded-lg w-full">
             Ajouter la plante
         </button>
@@ -279,7 +276,7 @@
             Annuler
         </button>
 
-        <button id="edit" type="submit"
+        <button id="edit" type="button"
             class="hidden bg-lime-400 text-[#0d1713] font-bold px-5 py-3 rounded-lg w-full">
             Modifier la plante
         </button>
@@ -298,13 +295,30 @@
 
             </div>
         </section>
-        <div id="deleteModal" class=" hidden fixed inset-0 bg-black/40 flex items-center justify-center p-4">
-            <div class="bg-white p-6 rounded-xl ">
-                <p class="mb-4">Voulez-vous vraiment supprimer cette carte ?</p>
-                <button id="confirmDelete" type="button" class="bg-gray-200 px-4 py-2 rounded-lg">Confirmer</button>
-                <button id="cancelDelete" type="button" class="bg-gray-200 px-4 py-2 rounded-lg">Annuler</button>
-            </div>
+   
+
+    <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-gray-900 border border-gray-700 p-6 rounded-2xl">
+
+        <p class="text-white text-lg font-semibold mb-6">
+            Voulez-vous vraiment supprimer cette carte ?
+        </p>
+
+        <div class="flex gap-3">
+            <button id="confirmDelete" type="button"
+                class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-lg w-full">
+                Confirmer
+            </button>
+
+            <button id="cancelDelete" type="button"
+                class="bg-gray-700 hover:bg-gray-600 text-white font-bold px-4 py-2 rounded-lg w-full">
+                Annuler
+            </button>
         </div>
+
+    </div>
+</div>
 
 
     </main>

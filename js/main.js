@@ -10,6 +10,9 @@ const exposition=document.querySelector("#exposition");
 const quantite=document.querySelector("#quantite");
 const prix=document.querySelector("#prix");
 const image=document.querySelector("#image");
+const filterCate=document.querySelector("#filterCategorie");
+const serch=document.querySelector("#serch");
+const triSelect=document.querySelector("#triSelect")
 
 const deleteModal=document.querySelector("#deleteModal");
 const plantForm=document.querySelector("#plantForm");
@@ -18,6 +21,8 @@ const btnAjou=document.querySelector("#ajou");
 const ajouter=document.querySelector("#ajouter");
 const btnAnnuler=document.querySelector("#annulation");
 const btnModif=document.querySelector("#edit");
+const cancelDelete=document.querySelector("#cancelDelete");
+const confirmDelete=document.querySelector("#confirmDelete");
 
 
 
@@ -27,7 +32,12 @@ const expositionError=document.querySelector("#expositionError");
 const quantiteError=document.querySelector("#quantiteError");
 const prixError=document.querySelector("#prixError");
 const imageError=document.querySelector("#imageError");
-let mood="ajout";
+
+
+
+
+
+
 
 let plants = null;
 const categories = [
@@ -44,14 +54,23 @@ const expositions = [
 ];
 
 
-categories.forEach(cat => {
+function CategorieSelect(select) {
+    categories.forEach(cat => {
     let option = document.createElement("option");
 
     option.value = cat;
     option.textContent = cat;
 
-    categorie.appendChild(option);
+    select.appendChild(option);
 });
+}
+
+CategorieSelect(categorie);
+CategorieSelect(filterCate);
+console.log(filterCate)
+
+    
+
 expositions.forEach(cat => {
     let option = document.createElement("option");
 
@@ -61,26 +80,37 @@ expositions.forEach(cat => {
     exposition.appendChild(option);
 });
 
-async function loadPlant() {
+
+let Idplant=null
+
+
+async function init() {
     try {
         const data = await getPlants();
         plants = data.plants;
         console.log(plants);
-        AfficherCards(plants);
-        KPIs(plants);
+        loadPlant();
+        
     } catch (error) {
         console.log(error)
     }
 }
-loadPlant();
+init();
 
+function loadPlant(){
+    AfficherCards(plants);
+    KPIs(plants);
+}
 function AfficherCards(array) {
-    const fragement = document.createDocumentFragment();
+     divCard.innerHTML="";
+    
     array.forEach(plant => {
+       
 
 
         const card = document.createElement("article");
         card.className = "bg-green-950 border border-green-900 rounded-2xl p-4 "
+        divCard.appendChild(card);
 
 
 
@@ -114,11 +144,23 @@ function AfficherCards(array) {
         const btnEdit = document.createElement("button");
         btnEdit.type = "button";
         btnEdit.textContent = "Modifier";
-        btnEdit.className = "bg-green-800 text-white px-4 py-2 rounded-lg"
+        btnEdit.className = "bg-green-800 text-white px-4 py-2 rounded-lg";
+        btnEdit.dataset.id=plant.id;
+        btnEdit.classList.add("modifier");
+        btnEdit.addEventListener("click",()=>{
+            
+            openModaledit(plant);
+        });
+
         const btnDelet = document.createElement("button");
         btnDelet.type = "button";
         btnDelet.textContent = "supprimer";
         btnDelet.className = "bg-green-800 text-red-400 px-4 py-2 rounded-lg";
+        btnDelet.dataset.id=plant.id;
+        btnDelet.addEventListener("click",()=>{
+            Idplant=btnDelet.dataset.id;
+            deleteModal.classList.remove("hidden")
+        })
         
         const divQ = document.createElement("div");
         divQ.className = "flex flex-col gap-2 border-t border-green-900 pt-3 mb-4";
@@ -135,14 +177,14 @@ function AfficherCards(array) {
         divQ.append(price, quantity, exposition);
         divBtn.append(btnEdit, btnDelet);
         card.append(imag,stockAlert, titre, scieNom, categorie, divQ, divBtn);
-        fragement.appendChild(card);
+        
 
     });
 
-    divCard.appendChild(fragement);
+    
 }
 function  KPIs(list){
-    refer.textContent=list.filter((plant)=>plant.quantity>0).length;
+    refer.textContent=list.filter((plant)=>plant.quantity > 0).length;
     quantiteTotal.textContent =list.reduce((Q , plant) => Q + plant.quantity ,0);
     Vstock.textContent=list.reduce((Q , plant) => Q + plant.quantity * plant.price ,0)
 }
@@ -156,11 +198,16 @@ btnAnnuler.addEventListener("click",()=>{
 
 
 plantForm.addEventListener("submit",(e)=>{
-    e.preventDefault();
-    if(mood==="ajout"){
-         ajouterPlante();
-    }else{
+    if (btnEdit.classList.contains("modifier")) {
+        btnModif.classList.remove("hidden");
+        btnAjou.classList.add("hidden");
         modifierPlante();
+    } else {
+        btnAjou.classList.remove("hidden");
+        btnModif.classList.add("hidden");
+       
+        ajouterPlante();
+
     }
 
 })
@@ -229,6 +276,103 @@ function ajouterPlante(){
     
     plantForm.classList.add("hidden");
     }
+
+    function openModaledit(plant){
+
+    document.querySelector("#Idm").value=plant.id
+    nome.value = plant.name;
+    categorie.value = plant.category;
+    exposition.value = plant.exposition;
+    quantite.value = plant.quantity;
+    prix.value = plant.price;
+    image.value = plant.image;
+    plantForm.classList.remove("hidden");
+    btnAjou.classList.add("hidden");
+    btnModif.classList.remove("hidden");
+    
+    }
+    function modifierPlante(){
+       if(!validation()){
+        return;
+       }
+       let id=document.querySelector("#Idm").value;
+       let index=plants.findIndex((plant)=>plant.id===id);
+       if(index!== -1){
+        plants[index].name = nome.value.trim();
+        plants[index].category = categorie.value;
+        plants[index].exposition= exposition.value;
+        plants[index].quantity = quantite.value.trim();
+        plants[index].price = prix.value.trim();
+        plants[index].image = image.value.trim();
+       }
+       loadPlant();
+       plantForm.classList.add("hidden");
+       btnModif.classList.add("hidden");
+       btnAjou.classList.remove("hidden");  
+
+    }
+
+
+    cancelDelete.addEventListener("click",()=>{
+        deleteModal.classList.add("hidden");
+    });
+    confirmDelete.addEventListener("click",()=>{
+        plants=plants.filter((plant)=>plant.id!=Idplant);
+        console.log(plants);
+        loadPlant();
+        deleteModal.classList.add("hidden");
+        
+
+    });
+    
+
+serch.addEventListener("input",filterPlant);
+filterCate.addEventListener("change",filterPlant);
+triSelect.addEventListener("change",filterPlant);
+
+
+   function filterPlant(){
+    let valeurserch=serch.value.toLowerCase().trim();
+   
+
+    let result=[...plants];
+    if(valeurserch!==""){
+        result=result.filter((plant)=>plant.name.toLowerCase().trim().includes(valeurserch));
+        
+    }if(filterCate.value!==""){
+        result=result.filter((plant)=>plant.category==filterCate.value);
+        console.log(result);
+
+    }if(triSelect.value==="az"){
+        result=result.sort((a,b)=>a.name.localeCompare(b.name))
+        // console.log(result)
+    }else if(triSelect.value==="za"){
+         result=result.sort((a,b)=>b.name.localeCompare(a.name))
+        // console.log(result)
+
+    }else if(triSelect.value==="prix-croi"){
+        result=result.sort((a,b)=>a.price-b.price)
+        // console.log(result)
+
+    }else if(triSelect.value==="prix-desc"){
+        result=result.sort((a,b)=>b.price-a.price)
+        // console.log(result)
+    }else if(triSelect.value==="quantite"){
+        result=result.sort((a,b)=>a.quantity-b.quantity)
+        // console.log(result)
+    }else if(triSelect.value==="quantitedecrois"){
+        result=result.sort((a,b)=>b.quantity-a.quantity)
+        // console.log(result)
+    }
+    AfficherCards(result)
+
+
+   }                                                                                                                      
+
+
+
+
+
     
 
 
