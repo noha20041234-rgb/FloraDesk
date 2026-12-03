@@ -3,7 +3,7 @@ const villeSelect=document.querySelector("#ville");
 const villeAffich=document.querySelector("#villeAffichee");
 const btnVille=document.querySelector("#affichVille");
 
-function AfficherVille(){
+function creetVille(){
     let villes=villesMaroc.map(ville=>{
         const option=document.createElement("option");
         option.textContent=ville.name;
@@ -13,12 +13,15 @@ function AfficherVille(){
    
     villeSelect.append(...villes);
 }
-AfficherVille()
+creetVille()
 
+let citySelect=null;
 
 villeSelect.addEventListener("change",(e)=>{
-    let citySelect=recupVille();
-    console.log(citySelect)
+     citySelect=recupVille();
+    console.log(citySelect.latitude);
+    console.log(citySelect.longitude);
+    getVille(citySelect);
 })
 
 
@@ -29,4 +32,22 @@ function recupVille(){
 }
 
 
-const url=https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&hourly=temperature_2m
+
+async function getVille(citySelect) {
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${citySelect.latitude}&longitude=${citySelect.longitude}&hourly=temperature_2m`;
+    try{
+        const response=await fetch(url);
+        if(!response.ok){
+        throw new Error(response.status);
+    }
+    const data=await response.json();
+    console.log(data);
+        
+    
+    }catch(error){
+        console.log(error);
+
+    }
+    
+}
+
