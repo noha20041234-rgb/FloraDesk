@@ -101,8 +101,53 @@ function loadPlant(){
     AfficherCards(plants);
     KPIs(plants);
 }
+serch.addEventListener("input",filterPlant);
+filterCate.addEventListener("change",filterPlant);
+triSelect.addEventListener("change",filterPlant);
+
+
+
+function filterPlant(){
+    let valeurserch=serch.value.toLowerCase().trim();
+   
+    let result=[...plants];
+    if(valeurserch!==""){
+        result=result.filter((plant)=>plant.name.toLowerCase().trim().includes(valeurserch) || plant.scientificName.toLowerCase().trim().includes(valeurserch));
+        
+    }if(filterCate.value!==""){
+        result=result.filter((plant)=>plant.category==filterCate.value);
+        console.log(result);
+
+    }if(triSelect.value==="az"){
+        result=result.sort((a,b)=>a.name.localeCompare(b.name))
+        // console.log(result)
+    }else if(triSelect.value==="za"){
+         result=result.sort((a,b)=>b.name.localeCompare(a.name))
+        // console.log(result)
+
+    }else if(triSelect.value==="prix-croi"){
+        result=result.sort((a,b)=>a.price-b.price)
+        // console.log(result)
+
+    }else if(triSelect.value==="prix-desc"){
+        result=result.sort((a,b)=>b.price-a.price)
+        // console.log(result)
+    }else if(triSelect.value==="quantite"){
+        result=result.sort((a,b)=>a.quantity-b.quantity)
+        // console.log(result)
+    }else if(triSelect.value==="quantitedecrois"){
+        result=result.sort((a,b)=>b.quantity-a.quantity)
+        // console.log(result)
+    }
+    AfficherCards(result)
+
+
+   }   
 function AfficherCards(array) {
      divCard.innerHTML="";
+
+
+     
     
     array.forEach(plant => {
        
@@ -326,48 +371,7 @@ function ajouterPlante(){
     });
     
 
-serch.addEventListener("input",filterPlant);
-filterCate.addEventListener("change",filterPlant);
-triSelect.addEventListener("change",filterPlant);
 
-
-   function filterPlant(){
-    let valeurserch=serch.value.toLowerCase().trim();
-   
-
-    let result=[...plants];
-    if(valeurserch!==""){
-        result=result.filter((plant)=>plant.name.toLowerCase().trim().includes(valeurserch));
-        
-    }if(filterCate.value!==""){
-        result=result.filter((plant)=>plant.category==filterCate.value);
-        console.log(result);
-
-    }if(triSelect.value==="az"){
-        result=result.sort((a,b)=>a.name.localeCompare(b.name))
-        // console.log(result)
-    }else if(triSelect.value==="za"){
-         result=result.sort((a,b)=>b.name.localeCompare(a.name))
-        // console.log(result)
-
-    }else if(triSelect.value==="prix-croi"){
-        result=result.sort((a,b)=>a.price-b.price)
-        // console.log(result)
-
-    }else if(triSelect.value==="prix-desc"){
-        result=result.sort((a,b)=>b.price-a.price)
-        // console.log(result)
-    }else if(triSelect.value==="quantite"){
-        result=result.sort((a,b)=>a.quantity-b.quantity)
-        // console.log(result)
-    }else if(triSelect.value==="quantitedecrois"){
-        result=result.sort((a,b)=>b.quantity-a.quantity)
-        // console.log(result)
-    }
-    AfficherCards(result)
-
-
-   }                                                                                                                      
 
 
 
