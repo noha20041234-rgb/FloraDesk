@@ -55,9 +55,6 @@ villeSelect.addEventListener("change",async()=>{
 
 
 
-
-
-
 async function getVille(citySelect) {
    
     const url=`https://api.open-meteo.com/v1/forecast?latitude=${citySelect.latitude}&longitude=${citySelect.longitude}&current=temperature_2m,wind_speed_10m,precipitation&daily=precipitation_probability_max,temperature_2m_max&timezone=auto&forecast_days=1`
