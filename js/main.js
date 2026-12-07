@@ -1,4 +1,17 @@
 import { getPlants } from './api.js';
+let plants = null;
+const categories = [
+    "Aromatique",
+    "Plante d'intérieur",
+    "Arbre fruitier",
+    "Succulente",
+    "Plante ornementale"
+];
+const expositions = [
+    "Soleil direct",
+    "Mi-ombre",
+    "Ombre"
+];
 
 const divCard = document.querySelector("#card");
 const refer=document.querySelector("#references");
@@ -12,7 +25,10 @@ const prix=document.querySelector("#prix");
 const image=document.querySelector("#image");
 const filterCate=document.querySelector("#filterCategorie");
 const serch=document.querySelector("#serch");
-const triSelect=document.querySelector("#triSelect")
+const triSelect=document.querySelector("#triSelect");
+const error = document.getElementById("error");
+const loading = document.getElementById("loading");
+const retry = document.getElementById("retry");
 
 const deleteModal=document.querySelector("#deleteModal");
 const plantForm=document.querySelector("#plantForm");
@@ -34,25 +50,32 @@ const prixError=document.querySelector("#prixError");
 const imageError=document.querySelector("#imageError");
 
 
+async function init() {
+     loading.classList.remove("hidden");
+    error.classList.add("hidden");
+    divCard.classList.add("hidden");
 
+    try {
+        const data = await getPlants();
+        plants = data.plants;
+        console.log(plants);
+        loadPlant();
+        loading.classList.add("hidden");
+        divCard.classList.remove("hidden")
+        
+    } catch  (err){
+        console.log(err);
+        loading.classList.add("hidden");
+            error.classList.remove("hidden");
+    
+    }
+}
+init();
 
-
-
-
-let plants = null;
-const categories = [
-    "Aromatique",
-    "Plante d'intérieur",
-    "Arbre fruitier",
-    "Succulente",
-    "Plante ornementale"
-];
-const expositions = [
-    "Soleil direct",
-    "Mi-ombre",
-    "Ombre"
-];
-
+retry.addEventListener("click",()=>{
+    init();
+})
+//affichage du categorie
 
 function CategorieSelect(select) {
     categories.forEach(cat => {
@@ -84,27 +107,25 @@ expositions.forEach(cat => {
 let Idplant=null
 
 
-async function init() {
-    try {
-        const data = await getPlants();
-        plants = data.plants;
-        console.log(plants);
-        loadPlant();
-        
-    } catch (error) {
-        console.log(error)
-    }
-}
-init();
+
 
 function loadPlant(){
-    AfficherCards(plants);
+    AfficherCards();
     KPIs(plants);
 }
-function AfficherCards(array) {
+serch.addEventListener("input",AfficherCards);
+filterCate.addEventListener("change",AfficherCards);
+triSelect.addEventListener("change",AfficherCards);
+
+
+
+
+function AfficherCards() {
      divCard.innerHTML="";
-    
-    array.forEach(plant => {
+    let result=[...plants];
+    result = filterPlant(result)
+     
+    result.forEach(plant => {
        
 
 
@@ -145,12 +166,23 @@ function AfficherCards(array) {
         btnEdit.type = "button";
         btnEdit.textContent = "Modifier";
         btnEdit.className = "bg-green-800 text-white px-4 py-2 rounded-lg";
-        btnEdit.dataset.id=plant.id;
-        btnEdit.classList.add("modifier");
+
+
+
+
+        
+        
+        
         btnEdit.addEventListener("click",()=>{
             
             openModaledit(plant);
         });
+
+        
+    
+
+
+
 
         const btnDelet = document.createElement("button");
         btnDelet.type = "button";
@@ -158,7 +190,7 @@ function AfficherCards(array) {
         btnDelet.className = "bg-green-800 text-red-400 px-4 py-2 rounded-lg";
         btnDelet.dataset.id=plant.id;
         btnDelet.addEventListener("click",()=>{
-            Idplant=btnDelet.dataset.id;
+        btnDelet.dataset.id=plant.id;
             deleteModal.classList.remove("hidden")
         })
         
@@ -197,20 +229,19 @@ btnAnnuler.addEventListener("click",()=>{
     })
 
 
-plantForm.addEventListener("submit",(e)=>{
-    if (btnEdit.classList.contains("modifier")) {
-        btnModif.classList.remove("hidden");
-        btnAjou.classList.add("hidden");
+plantForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+  
+
+    if (!btnModif.classList.contains("hidden")) {
+       
         modifierPlante();
     } else {
-        btnAjou.classList.remove("hidden");
-        btnModif.classList.add("hidden");
-       
+        console.log("Ajout");
         ajouterPlante();
-
     }
-
-})
+});
 function validation(){
 
     let Nom = nome.value.trim();
@@ -229,7 +260,7 @@ function validation(){
     let regixNom=/^[a-zA-ZÀ-ÿ\s'-]{2,30}$/;
     let regexQuantite=/^\d+$/;
     let regixPrice=/^\d+(\.\d{1,2})?$/;
-    let regixImage=/^https?:\/\/.+\.(jpg|jpeg|png|gif|webp)$/i;
+     let regixImage=/^https?:\/\/.+/;
     let valid=true;
     if(Nom==="" || !regixNom.test(Nom)){
         errorNom.textContent="champ  Invalied";
@@ -248,9 +279,9 @@ function validation(){
         valid=false;
      }
     if(!regixImage.test(photo)){
-        imageError.textContent="champ invalide";
-        valid=false;
-    }
+    imageError.textContent="champ invalide";
+         valid=false;
+     }
     return valid;
 
 }
@@ -268,7 +299,6 @@ function ajouterPlante(){
       price: Number(prix.value),
       image: image.value,
     };
-    // console.log(newPlante)
     plants.push(newPlante);
     // console.log(plants)
     
@@ -289,6 +319,9 @@ function ajouterPlante(){
     plantForm.classList.remove("hidden");
     btnAjou.classList.add("hidden");
     btnModif.classList.remove("hidden");
+    nome.disabled = true;
+    exposition.disabled = true;
+    image.disabled = true;
     
     }
     function modifierPlante(){
@@ -296,14 +329,14 @@ function ajouterPlante(){
         return;
        }
        let id=document.querySelector("#Idm").value;
-       let index=plants.findIndex((plant)=>plant.id===id);
+       let index=plants.findIndex((plant)=>plant.id==id);
        if(index!== -1){
-        plants[index].name = nome.value.trim();
+        
         plants[index].category = categorie.value;
-        plants[index].exposition= exposition.value;
+        
         plants[index].quantity = quantite.value.trim();
         plants[index].price = prix.value.trim();
-        plants[index].image = image.value.trim();
+        
        }
        loadPlant();
        plantForm.classList.add("hidden");
@@ -324,50 +357,49 @@ function ajouterPlante(){
         
 
     });
-    
-
-serch.addEventListener("input",filterPlant);
-filterCate.addEventListener("change",filterPlant);
-triSelect.addEventListener("change",filterPlant);
-
-
-   function filterPlant(){
+    function filterPlant(plantes){
     let valeurserch=serch.value.toLowerCase().trim();
+    console.log(plantes);
+    // console.log(Array.isArray(plantes));
+    
    
-
-    let result=[...plants];
     if(valeurserch!==""){
-        result=result.filter((plant)=>plant.name.toLowerCase().trim().includes(valeurserch));
+        plantes=plantes.filter(plante=>plante.name.toLowerCase().trim().includes(valeurserch) || plante.scientificName.toLowerCase().trim().includes(valeurserch));
         
     }if(filterCate.value!==""){
-        result=result.filter((plant)=>plant.category==filterCate.value);
+        plantes=plantes.filter(plante=>plante.category==filterCate.value);
         console.log(result);
 
     }if(triSelect.value==="az"){
-        result=result.sort((a,b)=>a.name.localeCompare(b.name))
+        plantes.sort((a,b)=>a.name.localeCompare(b.name))
         // console.log(result)
     }else if(triSelect.value==="za"){
-         result=result.sort((a,b)=>b.name.localeCompare(a.name))
+         plantes.sort((a,b)=>b.name.localeCompare(a.name))
         // console.log(result)
 
     }else if(triSelect.value==="prix-croi"){
-        result=result.sort((a,b)=>a.price-b.price)
+        plantes.sort((a,b)=>a.price-b.price)
         // console.log(result)
 
     }else if(triSelect.value==="prix-desc"){
-        result=result.sort((a,b)=>b.price-a.price)
+        plantes.sort((a,b)=>b.price-a.price)
         // console.log(result)
     }else if(triSelect.value==="quantite"){
-        result=result.sort((a,b)=>a.quantity-b.quantity)
+        plantes.sort((a,b)=>a.quantity-b.quantity)
         // console.log(result)
     }else if(triSelect.value==="quantitedecrois"){
-        result=result.sort((a,b)=>b.quantity-a.quantity)
+        plantes.sort((a,b)=>b.quantity-a.quantity)
         // console.log(result)
     }
-    AfficherCards(result)
+    return plantes
+
+   } 
+   
+   
+
+   
 
 
-   }                                                                                                                      
 
 
 
