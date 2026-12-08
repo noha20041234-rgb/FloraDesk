@@ -1,3 +1,4 @@
+
 import { getPlants } from './api.js';
 let plants = null;
 const categories = [
@@ -119,7 +120,6 @@ triSelect.addEventListener("change",AfficherCards);
 
 
 
-
 function AfficherCards() {
      divCard.innerHTML="";
     let result=[...plants];
@@ -130,7 +130,8 @@ function AfficherCards() {
 
 
         const card = document.createElement("article");
-        card.className = "bg-green-950 border border-green-900 rounded-2xl p-4 "
+        card.className = "bg-green-950 border border-green-900 rounded-2xl p-3 sm:p-4 md:p-5 "
+        
         divCard.appendChild(card);
 
 
@@ -151,13 +152,18 @@ function AfficherCards() {
 
         const stockAlert = document.createElement("span");
 
-        if (plant.quantity <= 5) {
-            stockAlert.textContent = "Stock critique";
-            stockAlert.className = " bg-red-900 text-red-300 text-xs font-bold px-3 py-1 rounded-full";
-        } else {
-            stockAlert.textContent = "En stock";
-            stockAlert.className = " bg-green-900 text-green-300 text-xs font-bold px-3 py-1 rounded-full";
-        }
+        if (plant.quantity === 0) {
+    stockAlert.textContent = "Rupture de stock";
+    stockAlert.className = "bg-red-900 text-red-300 text-xs font-bold px-3 py-1 rounded-full";
+
+} else if (plant.quantity <= 5) {
+    stockAlert.textContent = "Stock faible";
+    stockAlert.className = "bg-yellow-900 text-yellow-300 text-xs font-bold px-3 py-1 rounded-full";
+
+} else {
+    stockAlert.textContent = "En stock";
+    stockAlert.className = "bg-green-900 text-green-300 text-xs font-bold px-3 py-1 rounded-full";
+}
 
 
         const divBtn = document.createElement("div");
@@ -167,6 +173,12 @@ function AfficherCards() {
         btnEdit.textContent = "Modifier";
         btnEdit.className = "bg-green-800 text-white px-4 py-2 rounded-lg";
 
+        
+
+
+        
+        
+        
 
 
 
@@ -189,10 +201,12 @@ function AfficherCards() {
         btnDelet.textContent = "supprimer";
         btnDelet.className = "bg-green-800 text-red-400 px-4 py-2 rounded-lg";
         btnDelet.dataset.id=plant.id;
-        btnDelet.addEventListener("click",()=>{
-        btnDelet.dataset.id=plant.id;
-            deleteModal.classList.remove("hidden")
-        })
+        
+btnDelet.addEventListener("click", () => {
+    Idplant = plant.id;
+    deleteModal.classList.remove("hidden");
+});
+
         
         const divQ = document.createElement("div");
         divQ.className = "flex flex-col gap-2 border-t border-green-900 pt-3 mb-4";
@@ -209,6 +223,8 @@ function AfficherCards() {
         divQ.append(price, quantity, exposition);
         divBtn.append(btnEdit, btnDelet);
         card.append(imag,stockAlert, titre, scieNom, categorie, divQ, divBtn);
+
+
         
 
     });
@@ -238,53 +254,98 @@ plantForm.addEventListener("submit", (e) => {
        
         modifierPlante();
     } else {
-        console.log("Ajout");
+       
         ajouterPlante();
     }
 });
-function validation(){
+
+function validation() {
 
     let Nom = nome.value.trim();
     let Categorie = categorie.value;
     let Exposition = exposition.value;
-    let Quantite = quantite.value;
-    let Prix =prix.value;
-    let photo=image.value;
-    errorNom.innerHTML="";
-    categorieError.innerHTML="";
-    expositionError.innerHTML="";
-    quantiteError.innerHTML="";
-    prixError.innerHTML="";
+    let Quantite = quantite.value.trim();
+    let Prix = prix.value.trim();
+    let photo = image.value.trim();
 
+    // Effacer les anciens messages
+    errorNom.textContent = "";
+    categorieError.textContent = "";
+    expositionError.textContent = "";
+    quantiteError.textContent = "";
+    prixError.textContent = "";
+    imageError.textContent = "";
 
-    let regixNom=/^[a-zA-ZÀ-ÿ\s'-]{2,30}$/;
-    let regexQuantite=/^\d+$/;
-    let regixPrice=/^\d+(\.\d{1,2})?$/;
-     let regixImage=/^https?:\/\/.+/;
-    let valid=true;
-    if(Nom==="" || !regixNom.test(Nom)){
-        errorNom.textContent="champ  Invalied";
-        valid=false;
-    }if(Categorie===""){
-        categorieError.textContent="champ invalide";
-        valid=false;
-    }if(Exposition===""){
-        expositionError.textContent="champ invalide";
-        valid=false;
-    }if(Quantite===""||!regexQuantite.test(Quantite)){
-        quantiteError.textContent="Champ invalide";
-        valid=false;
-    }if(Prix===""||!regixPrice.test(Prix)){
-        prixError.textContent="Champ invalide";
-        valid=false;
-     }
-    if(!regixImage.test(photo)){
-    imageError.textContent="champ invalide";
-         valid=false;
-     }
+    // Expressions régulières
+    let regixNom = /^[a-zA-ZÀ-ÿ\s'-]{2,30}$/;
+    let regexQuantite = /^\d+$/;
+    let regixPrice = /^\d+(\.\d{1,2})?$/;
+    let regixImage = /^https?:\/\/.+/;
+
+    let valid = true;
+
+    // Validation du nom
+    if (Nom === "" || !regixNom.test(Nom)) {
+        errorNom.textContent = "Nom invalide";
+        valid = false;
+    }
+
+    // Validation de la catégorie
+    if (Categorie === "") {
+        categorieError.textContent = "Veuillez choisir une catégorie";
+        valid = false;
+    }
+
+    // Validation de l'exposition
+    if (Exposition === "") {
+        expositionError.textContent = "Veuillez choisir une exposition";
+        valid = false;
+    }
+
+    // Validation de la quantité
+    if (Quantite === "" || !regexQuantite.test(Quantite)) {
+        quantiteError.textContent = "Quantité invalide";
+        valid = false;
+    }
+
+    // Validation du prix
+    if (Prix === "" || !regixPrice.test(Prix)) {
+        prixError.textContent = "Prix invalide";
+        valid = false;
+    }
+
+    // Validation de l'image (optionnelle)
+    if (photo !== "" && !regixImage.test(photo)) {
+        imageError.textContent = "URL de l'image invalide";
+        valid = false;
+    }
+
+    // Focus sur le premier champ invalide
+    if (!valid) {
+
+        if (errorNom.textContent !== "") {
+            nome.focus();
+
+        } else if (categorieError.textContent !== "") {
+            categorie.focus();
+
+        } else if (expositionError.textContent !== "") {
+            exposition.focus();
+
+        } else if (quantiteError.textContent !== "") {
+            quantite.focus();
+
+        } else if (prixError.textContent !== "") {
+            prix.focus();
+
+        } else if (imageError.textContent !== "") {
+            image.focus();
+        }
+    }
+
     return valid;
-
 }
+
 
 function ajouterPlante(){
     if(!validation()){
@@ -366,9 +427,10 @@ function ajouterPlante(){
     if(valeurserch!==""){
         plantes=plantes.filter(plante=>plante.name.toLowerCase().trim().includes(valeurserch) || plante.scientificName.toLowerCase().trim().includes(valeurserch));
         
-    }if(filterCate.value!==""){
-        plantes=plantes.filter(plante=>plante.category==filterCate.value);
-        console.log(result);
+    }if (filterCate.value !== "") {
+    plantes = plantes.filter(plante => plante.category === filterCate.value);
+    console.log(plantes);
+
 
     }if(triSelect.value==="az"){
         plantes.sort((a,b)=>a.name.localeCompare(b.name))
@@ -393,8 +455,8 @@ function ajouterPlante(){
     }
     return plantes
 
-   } 
-   
+}
+
    
 
    
