@@ -24,34 +24,62 @@ creetVille()
 
 let citySelect=null;
 
-villeSelect.addEventListener("change",async()=>{
-    let idVille=villeSelect.value;
-    console.log(idVille);
-    
- citySelect=villesMaroc.find((ville)=>ville.id==idVille)
- load.classList.remove("hidden");
-    
-    villeAffich.textContent=citySelect.name+" ,"+" maroc";
-    temperature.textContent="";
-    Vent.textContent="";
-    precipitation.textContent="";
-    risquePluie.textContent="";
-    messageErreur.textContent="";
-    try{
-    const data=await getVille(citySelect);
-    console.log(data);
-   temperature.textContent=data.current.temperature_2m;
-   Vent.textContent=data.current.wind_speed_10m;
-   precipitation.textContent=data.current.precipitation;
-   risquePluie.textContent=data.daily.precipitation_probability_max[0];
-    }catch(error){
-        messageErreur.textContent="Impossible de récupérer les données météo";
-    }finally{
-        load.classList.add("hidden");
+villeSelect.addEventListener("change", async () => {
+
+    let idVille = villeSelect.value;
+
+    if (idVille === "") {
+        messageErreur.textContent = "Veuillez sélectionner une ville";
+        return;
     }
-     
-   
-})
+
+    citySelect = villesMaroc.find(
+        ville => ville.id == idVille
+    );
+
+    if (!citySelect) {
+        messageErreur.textContent = "Ville introuvable";
+        return;
+    }
+
+    load.classList.remove("hidden");
+    villeSelect.disabled = true;
+
+    villeAffich.textContent = citySelect.name + ", Maroc";
+
+    temperature.textContent = "";
+    Vent.textContent = "";
+    precipitation.textContent = "";
+    risquePluie.textContent = "";
+    messageErreur.textContent = "";
+
+    try {
+        const data = await getVille(citySelect);
+
+        if (!data.current || !data.daily ||
+            !data.daily.precipitation_probability_max) {
+            throw new Error("Données météo invalides");
+        }
+
+        temperature.textContent = data.current.temperature_2m;
+        Vent.textContent = data.current.wind_speed_10m;
+        precipitation.textContent = data.current.precipitation;
+        risquePluie.textContent =
+            data.daily.precipitation_probability_max[0];
+
+    } catch (error) {
+
+        console.error("Erreur météo :", error);
+
+        messageErreur.textContent =
+            "Impossible de récupérer les données météo";
+
+    } finally {
+
+        load.classList.add("hidden");
+        villeSelect.disabled = false;
+    }
+});
 
 
 
