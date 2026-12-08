@@ -427,9 +427,10 @@ function ajouterPlante(){
     if(valeurserch!==""){
         plantes=plantes.filter(plante=>plante.name.toLowerCase().trim().includes(valeurserch) || plante.scientificName.toLowerCase().trim().includes(valeurserch));
         
-    }if(filterCate.value!==""){
-        plantes=plantes.filter(plante=>plante.category==filterCate.value);
-        console.log(result);
+    }if (filterCate.value !== "") {
+    plantes = plantes.filter(plante => plante.category === filterCate.value);
+    console.log(plantes);
+
 
     }if(triSelect.value==="az"){
         plantes.sort((a,b)=>a.name.localeCompare(b.name))
@@ -454,8 +455,8 @@ function ajouterPlante(){
     }
     return plantes
 
-   } 
-   
+}
+
    
 
    
